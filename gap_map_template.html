@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOLUCIR Gap Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#1f2933; --ink-2:#52606d; --ink-3:#8a94a0;
+  --line:#e1e5ea; --grid:#eef1f4; --accent:#5b4ea8; --chip:#f3f0fa; --ring:#ffffff;
+  --display:"Source Serif 4",Georgia,serif; --body:Inter,"Segoe UI",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161b; --surface:#1a2027; --ink:#eef2f6; --ink-2:#b5c0ca; --ink-3:#7f8b96;
+  --line:#2a333c; --grid:#222a32; --accent:#13B5A7; --chip:#252a3a; --ring:#1a2027; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161b; --surface:#1a2027; --ink:#eef2f6; --ink-2:#b5c0ca; --ink-3:#7f8b96;
+  --line:#2a333c; --grid:#222a32; --accent:#13B5A7; --chip:#252a3a; --ring:#1a2027; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 56px;display:grid;gap:22px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(26px,4vw,40px);line-height:1.1;margin:6px 0 10px;text-wrap:balance}
+.lede{color:var(--ink-2);max-width:72ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:500 14px var(--body);color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+.tab:hover{color:var(--ink);border-color:var(--ink-3)}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab:focus-visible,summary:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px clamp(12px,2.5vw,28px) 18px;display:grid;gap:14px;min-width:0}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start}
+.ptitle{font-family:var(--display);font-weight:600;font-size:21px;margin:0}
+.psub{color:var(--ink-2);margin:2px 0 0;font-size:14px;max-width:80ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+.seg button{font:500 13px var(--body);background:transparent;color:var(--ink-2);border:0;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--chip);color:var(--ink)}
+.insight{font-size:14px;background:var(--chip);border-radius:8px;padding:10px 14px}
+.chartbox{overflow-x:auto}
+svg{display:block}
+svg text{font-family:var(--body)}
+.legend{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-end;font-size:13px;color:var(--ink-2);border-top:1px solid var(--grid);padding-top:14px}
+.lt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px;font-weight:500}
+.grad{height:10px;width:220px;border-radius:5px}
+.gradlab{display:flex;justify-content:space-between;width:220px;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;max-width:320px;box-shadow:0 8px 24px rgba(0,0,0,.16);z-index:5}
+#tip .th{font-weight:600;margin-bottom:4px}
+#tip .tn{font-variant-numeric:tabular-nums}
+#tip ul{margin:6px 0 0;padding-left:16px;color:var(--ink-2);font-size:12px}
+details{font-size:14px}
+summary{cursor:pointer;color:var(--accent);font-weight:500}
+.tbl{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-3);font-weight:500}
+.defs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.def{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface);font-size:13px;color:var(--ink-2)}
+.def b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+h2.sec{font-family:var(--display);font-weight:600;font-size:19px;margin:6px 0 0}
+.foot{font-size:13px;color:var(--ink-3);max-width:90ch}
+.hit{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">SOLUCIR literature review · decentralised water systems · <span id="n"></span></div>
+    <h1>Where the literature leaves decentralised water systems uncovered</h1>
+    <p class="lede">Each bubble crosses one research gap (G1–G7) with a group of cases. <b>Size</b> counts the cases that show the gap, <b>colour</b> measures how strong it is. Hover a bubble for details.</p>
+  </header>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel">
+    <div class="phead">
+      <div><h2 class="ptitle" id="ptitle"></h2><p class="psub" id="psub"></p></div>
+      <div class="seg" role="group" aria-label="Colour by">
+        <button type="button" data-m="mean" aria-pressed="true">Mean score</button>
+        <button type="button" data-m="pct" aria-pressed="false">% strong gap</button>
+      </div>
+    </div>
+    <div class="insight" id="insight"></div>
+    <div class="chartbox" id="chartbox"></div>
+    <div class="legend" id="legend"></div>
+    <details><summary>Show the data as a table</summary><div class="tbl" id="tbl"></div></details>
+  </section>
+  <h2 class="sec">How the gaps are scored</h2>
+  <div class="defs" id="defs"></div>
+  <p class="foot">Scores per case: 0 = gap absent, 1 = partial, 2 = strong, computed from the extracted fields of SOLUCIR_Thesis_Database_Consolidated_v3_TRL.xlsx with the rules above (gap_map.py). A case with several labels (e.g. two applications) counts in each column. The per-case scores are in gap_codes.csv.</p>
+</div>
+<div id="tip" hidden></div>
+<script>
+const D = /*__DATA__*/null;
+const SCALE = [[0,"#f2fbfa"],[0.25,"#a6e1d9"],[0.5,"#21A0C3"],[0.75,"#7A5DC7"],[1,"#4b2a8f"]];
+let view = 0, mode = "mean";
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function hex(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16));}
+function colorAt(t){t=Math.max(0,Math.min(1,t));for(let i=1;i<SCALE.length;i++){if(t<=SCALE[i][0]){const [a,ca]=SCALE[i-1],[b,cb]=SCALE[i];const f=(t-a)/(b-a||1);const x=hex(ca),y=hex(cb);return `rgb(${x.map((v,k)=>Math.round(v+(y[k]-v)*f)).join(",")})`;}}return SCALE[SCALE.length-1][1];}
+function val(c){return mode==="pct"?c.pct_strong/100:c.mean/2;}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+
+$("n").textContent = `${D.studies} studies · ${D.N} cases`;
+D.views.forEach((v,i)=>{const b=document.createElement("button");b.className="tab";b.role="tab";b.textContent=v.title;b.onclick=()=>{view=i;render();};$("tabs").appendChild(b);});
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+$("defs").innerHTML = D.defs.map(d=>`<div class="def"><b>${esc(d.label)}</b>${esc(d.rule)}</div>`).join("");
+
+function render(){
+  const v = D.views[view];
+  [...$("tabs").children].forEach((b,i)=>b.setAttribute("aria-selected",i===view));
+  $("ptitle").textContent = v.title; $("psub").textContent = v.sub; $("insight").innerHTML = v.insight;
+  const cs = getComputedStyle(document.documentElement);
+  const ink2 = cs.getPropertyValue("--ink-2").trim(), ink3 = cs.getPropertyValue("--ink-3").trim(),
+        grid = cs.getPropertyValue("--grid").trim(), ring = cs.getPropertyValue("--ring").trim();
+  const box = $("chartbox"), L = 210, T = 70, rh = 66;
+  const cw = Math.max(78, Math.min(118, ((box.clientWidth||1100)-L-20)/v.cols.length));
+  const W = L + cw*v.cols.length + 20, H = T + rh*v.rows.length + 10;
+  const nmax = Math.max(1, ...v.cells.map(c=>c.n)), rmax = Math.min(cw, rh)/2 - 3;
+  box.innerHTML = "";
+  const svg = el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":v.title},box);
+  v.rows.forEach((r,i)=>{const y=T+rh*i+rh/2;
+    el("line",{x1:L-6,x2:W-10,y1:y,y2:y,stroke:grid},svg);
+    const t=el("text",{x:L-14,y:y-2,"text-anchor":"end","font-size":13,fill:ink2},svg);t.textContent=r;
+    const t2=el("text",{x:L-14,y:y+14,"text-anchor":"end","font-size":11,fill:ink3},svg);t2.textContent=`${v.rowN[i]} cases with gap`;});
+  v.cols_short.forEach((c,j)=>{const x=L+cw*j+cw/2;
+    el("line",{x1:x,x2:x,y1:T-4,y2:H-10,stroke:grid},svg);
+    const words=c.split(" "), lines=[];let cur="";words.forEach(w=>{if((cur+" "+w).trim().length>13&&cur){lines.push(cur);cur=w;}else cur=(cur+" "+w).trim();});lines.push(cur);
+    lines.slice(-2).forEach((ln,k,a)=>{const t=el("text",{x,y:T-30-(a.length-1-k)*14,"text-anchor":"middle","font-size":12.5,fill:ink2},svg);t.textContent=ln;});
+    const n=el("text",{x,y:T-12,"text-anchor":"middle","font-size":11,fill:ink3},svg);n.textContent=`n=${v.colN[j]}`;});
+  const tip = $("tip");
+  v.cells.forEach(c=>{
+    const x=L+cw*c.c+cw/2, y=T+rh*c.r+rh/2;
+    const g=el("g",{class:"hit",tabindex:0},svg);
+    el("rect",{x:x-cw/2,y:y-rh/2,width:cw,height:rh,fill:"transparent"},g);
+    if(c.n>0){
+      const r=5+(rmax-5)*Math.sqrt(c.n/nmax), t=val(c);
+      el("circle",{cx:x,cy:y,r,fill:colorAt(t),stroke:ring,"stroke-width":1.5},g);
+      if(r>10){const tx=el("text",{x,y:y+4,"text-anchor":"middle","font-size":11,"font-weight":600,fill:t>0.55?"#fff":"#1f2933"},g);tx.textContent=c.n;}
+    } else el("circle",{cx:x,cy:y,r:2,fill:ink3},g);
+    const show=e=>{
+      tip.innerHTML=`<div class="th">${esc(v.rows[c.r])}<br><span style="font-weight:400">${esc(v.cols[c.c])}</span></div>
+        <div class="tn">${c.n} of ${c.base} cases with this gap (${c.studies} studies)</div>
+        <div class="tn">strong: ${c.strong} · mean score ${c.mean.toFixed(2)} · ${c.pct_strong}% strong</div>`+
+        (c.examples.length?`<ul>${c.examples.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:"");
+      tip.hidden=false;
+      const bx=e.clientX??(g.getBoundingClientRect().right), by=e.clientY??(g.getBoundingClientRect().top);
+      const tw=tip.offsetWidth, th=tip.offsetHeight;
+      tip.style.left=Math.min(window.innerWidth-tw-8,bx+14)+"px"; tip.style.top=Math.min(window.innerHeight-th-8,by+14)+"px";};
+    g.addEventListener("mousemove",show); g.addEventListener("focus",show);
+    g.addEventListener("mouseleave",()=>tip.hidden=true); g.addEventListener("blur",()=>tip.hidden=true);
+  });
+  // legend
+  const stops = SCALE.map(([p,c])=>`${c} ${p*100}%`).join(",");
+  const labs = mode==="pct" ? ["0%","50%","100%"] : ["0 · absent","1 · partial","2 · strong"];
+  const sizes=[1,0.5,0.15].map(f=>Math.max(1,Math.round(nmax*f)));
+  $("legend").innerHTML = `<div><div class="lt">${mode==="pct"?"% of cases with a strong gap":"Mean gap score"}</div>
+    <div class="grad" style="background:linear-gradient(90deg,${stops})"></div><div class="gradlab">${labs.map(l=>`<span>${l}</span>`).join("")}</div></div>
+    <div><div class="lt">Cases with the gap</div><svg width="180" height="${2*rmax+4}">${sizes.map((s,i)=>{const r=5+(rmax-5)*Math.sqrt(s/nmax);const cx=[rmax+2,2*rmax+40,2*rmax+90][i];return `<circle cx="${cx}" cy="${rmax+2}" r="${r}" fill="none" stroke="${ink3}"/><text x="${cx}" y="${rmax+6}" text-anchor="middle" font-size="11" fill="${ink2}">${s}</text>`;}).join("")}</svg></div>`;
+  // table
+  let h = `<table><thead><tr><th>Gap</th>${v.cols.map(c=>`<th>${esc(SHORTEN(c))}</th>`).join("")}</tr></thead><tbody>`;
+  v.rows.forEach((r,i)=>{h+=`<tr><td>${esc(r)}</td>`+v.cols.map((_,j)=>{const c=v.cells.find(x=>x.r===i&&x.c===j);return `<td title="mean ${c.mean.toFixed(2)}">${c.n} / ${c.base}</td>`;}).join("")+"</tr>";});
+  $("tbl").innerHTML = h+`</tbody></table><p class="foot">Cells: cases with the gap / cases in the column.</p>`;
+}
+function SHORTEN(c){const v=D.views[view];const i=v.cols.indexOf(c);return v.cols_short[i]||c;}
+render();
+</script>
+</body>
+</html>
