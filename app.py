@@ -22,9 +22,12 @@ import figures as F  # noqa: E402
 import gap_map as GM  # noqa: E402
 import methodology as M  # noqa: E402
 import census as C  # noqa: E402
+import review68 as RV  # noqa: E402
 from questions import QUESTIONS  # noqa: E402
 
 DATA, PAR = dp.load()
+import litfw as LFW  # noqa: E402
+DATA = LFW.add_columns(DATA, dp.DEFAULT_FILE)
 DATA = GM.add_gap_codes(DATA)  # research-gap scores G1-G7 (see gap_map.py)
 IPL = M.load_ipl()             # 19 coded SOLUCIR IPLs (data/ipl_coded.csv)
 CENSUS, PERF, CNOTES = C.load()  # official census of decentralised wastewater systems (country level)
@@ -42,6 +45,9 @@ FILTER_LABEL = {"strand": "Strand", "system_type": "System type", "config": "Con
                 "application": "Application", "crosscut": "Reports", "iso": "Country", "families": "Technology",
                 "scale": "Scale", "region": "Region", "study_type": "Study type", "trl_class": "TRL class",
                 "source_detail": "Water type", "status": "Status", "gaps": "Gap theme", "gap_open": "Gap"}
+
+
+FILTER_LABEL.update({b["key"]: f"{b['num']} {b['label']}" for b in LFW.LIT_FW})
 
 
 def filtered(store, systype, region, scale, stype, trlc, years):
@@ -85,6 +91,16 @@ NAV = {"config": "compare", "source": "flows", "treatment": "trl", "digital": "p
        "application": "flows", "crosscut": "gaps"}
 ICONS = {"source": "💧", "treatment": "🛡", "digital": "🖥", "application": "🌱"}
 
+def fw_box(key):
+    b = LFW.BOX[key]
+    return html.Div([
+        html.Div([html.Span(b["num"], className="fw-num"), html.Span(b["label"], className="fw-lab")],
+                 className=f"fw-head fw-head-{b['group']}", title="Coded from: " + b["fields"]),
+        html.Div([item(key, v) for v in b["items"]], className="fw-items"),
+        html.Div("from " + b["fields"], className="fw-src"),
+    ], className=f"fw-box fw-{b['group']}")
+
+
 STRAND_NOTE = {"Water reuse": "reuse of treated water, greywater, rainwater",
                "Wastewater treatment": "decentralised / small-scale wastewater systems",
                "Drinking water supply": "wells & springs, small supplies, rainwater, desalination"}
@@ -98,12 +114,19 @@ scheme = html.Div([
         html.Div([item("config", "Centralised"), html.Span("/", className="slash"), item("config", "Decentralised")],
                  className="config-items"),
     ], className="config-box"),
+    html.Div("SOLUCIR first-level framework · click an item to filter all views (counts = cases)", className="fw-title"),
     html.Div([
-        column("source", ICONS["source"]), html.Div("→", className="arrow"),
-        column("treatment", ICONS["treatment"]), html.Div("→", className="arrow"),
-        column("digital", ICONS["digital"]), html.Div("→", className="arrow"),
-        column("application", ICONS["application"]),
-    ], className="scheme-row"),
+        html.Div([html.Div("INPUT", className="fw-colhead"), fw_box("fw_1a"), fw_box("fw_1b")], className="fw-col"),
+        html.Div("→", className="arrow"),
+        html.Div([html.Div([html.Span("3", className="fw-num"), "Digitalisation"], className="fw-dighead"),
+                  html.Div([item("fw_3", v, dp.DIGITAL_SUB.get(v)) for v in LFW.BOX["fw_3"]["items"]],
+                           className="fw-items fw-digitems"),
+                  html.Div([fw_box("fw_2a"), fw_box("fw_2c"), fw_box("fw_2b"), fw_box("fw_2d")], className="fw-grid")],
+                 className="fw-digital"),
+        html.Div("→", className="arrow"),
+        html.Div([html.Div("OUTPUT", className="fw-colhead"), fw_box("fw_4a"), fw_box("fw_4c"), fw_box("fw_4d")],
+                 className="fw-col"),
+    ], className="fw-row"),
     html.Button("Cross-cutting assessment and implementation factors", className="cc-head",
                 id={"type": "nav", "tab": "gaps", "src": "crosscut"}, n_clicks=0, title="Open the research-gap view"),
     html.Div([item("crosscut", v) for v in SCHEME["crosscut"]["items"]], className="cc-row"),
@@ -137,7 +160,7 @@ controls = html.Div([
 ], className="controls")
 
 TABS = [("overview", "Overview"), ("strands", "Strands & system types"), ("flows", "Flows (Sankey)"), ("patterns", "Patterns (heatmap)"),
-        ("gaps", "Research gaps (bubble)"), ("gapmap", "Gap map (G1–G7)"), ("map", "World map"), ("plants", "Plant maps"), ("census", "Official census (Europe)"), ("trl", "Technology & TRL"),
+        ("gaps", "Research gaps (bubble)"), ("gapmap", "Gap map (G1–G7)"), ("map", "World map"), ("plants", "Plant maps"), ("census", "Official census (Europe)"), ("review", "Wastewater review (68 studies)"), ("trl", "Technology & TRL"),
         ("compare", "Centralised vs decentralised"), ("ipl", "IPL comparison"), ("questions", "Questions"),
         ("method", "Methodology & database"), ("cases", "Cases"), ("ai", "Ask the data (AI)")]
 
@@ -153,6 +176,8 @@ def card(title, body, note=None, cls=""):
 
 
 def tab_content(tab):
+    if tab == "review":
+        return review_layout()
     if tab == "ai":
         return AI.layout("lit")
     if tab == "overview":
@@ -446,7 +471,7 @@ _AI = {}
 
 def ai_index():
     if "i" not in _AI:
-        _AI["i"] = K.build_lit(DATA, CENSUS, M.METHOD if hasattr(M, "METHOD") else None)
+        _AI["i"] = K.build_lit(DATA, CENSUS, M.METHOD if hasattr(M, "METHOD") else None, review=(REV, REV_TYP, REV_ASP))
     return _AI["i"]
 
 
@@ -864,6 +889,110 @@ def download(_, *a):
         t[c] = t[c].map("; ".join)
     return dcc.send_data_frame(t.to_csv, "solucir_selection.csv", index=False)
 
+
+
+# ---------------------------------------------------------------------------- wastewater review (68 studies)
+REV, REV_TYP, REV_ASP = RV.load()
+
+
+def _opts(vals, short=False):
+    return [{"label": " " + (RV.short(v, 60) if short else v), "value": v} for v in vals]
+
+
+def review_layout():
+    if REV.empty:
+        return card("Wastewater review", html.P("Sheets Literature_database / Study_classification not found in "
+                                                "data/Decentralised_WWT_Europe_results.xlsx."))
+    y0, y1 = int(REV["Year"].min()), int(REV["Year"].max())
+    ctry = sorted(c for c in REV["countries"].explode().unique() if c != "Not reported") + ["Not reported"]
+    return html.Div([
+        card("Filters · wastewater literature review", html.Div([
+            html.Div([html.Label("System typology (type of water)"),
+                      dcc.Checklist(id="rv-typ", options=_opts(REV_TYP), value=[], className="rv-check")], className="rv-col"),
+            html.Div([html.Label("Assessed aspect"),
+                      dcc.Checklist(id="rv-asp", options=_opts(REV_ASP, True), value=[], className="rv-check")], className="rv-col"),
+            html.Div([html.Label("Relevance"),
+                      dcc.Checklist(id="rv-rel", options=_opts(sorted(REV["Relevance"].unique())), value=[], className="rv-check"),
+                      html.Label("Combine the selected boxes", style={"marginTop": "12px"}),
+                      dcc.RadioItems(id="rv-mode", options=[{"label": " any of them (OR)", "value": "any"},
+                                                            {"label": " all of them (AND)", "value": "all"}],
+                                     value="any", className="rv-check"),
+                      html.Label("Country", style={"marginTop": "12px"}),
+                      dcc.Dropdown(id="rv-ctry", options=[{"label": c, "value": c} for c in ctry], multi=True,
+                                   placeholder="All countries"),
+                      html.Button("Clear filters", id="rv-clear", n_clicks=0, className="btn ghost",
+                                  style={"marginTop": "12px"})], className="rv-col"),
+            html.Div([html.Label("Publication year"),
+                      dcc.RangeSlider(id="rv-years", min=y0, max=y1, step=1, value=[y0, y1],
+                                      marks={y: str(y) for y in range(y0 - y0 % 5 + 5, y1 + 1, 5)},
+                                      tooltip={"placement": "bottom"})], className="rv-years"),
+        ], className="rv-filters"),
+             "Studies classified in the review workbook (sheet Study_classification: 1 = topic present). A study can belong "
+             "to several typologies and aspects. Click a cell of the bubble chart or heat map to filter on it."),
+        html.Div(id="rv-kpis", className="kpis"),
+        html.Div([card("Figure 2 · Decentralised systems by type of water treated", graph("rv-g-typ")),
+                  card("Aspects assessed in the selected studies", graph("rv-g-asp"))], className="grid2"),
+        html.Div([card("Figure 3 · Literature gaps: typology × assessed aspect", graph("rv-g-bub"),
+                       "Bubble = number of studies; magenta = gap (no study)."),
+                  card("Figure 4 · Gap heat map: share of studies per typology assessing each aspect", graph("rv-g-heat"),
+                       "% of the studies of each typology (column).")], className="grid2"),
+        html.Div([card("Studies by publication year", graph("rv-g-yr")),
+                  card("Countries (where reported)", graph("rv-g-ctry"),
+                       "Country taken from the extraction fields; most studies do not report it.")], className="grid2"),
+        card("Studies", dash_table.DataTable(
+            id="rv-tbl", page_size=15, sort_action="native", filter_action="native",
+            columns=[{"name": n, "id": c, "presentation": "markdown"} if c == "doi" else {"name": n, "id": c}
+                     for c, n in [("Year", "Year"), ("Title", "Title"), ("Authors", "Authors"), ("Journal", "Journal"),
+                                  ("Relevance", "Relevance"), ("typ", "Typologies"), ("asp", "Aspects"),
+                                  ("ctry", "Country"), ("doi", "DOI")]],
+            style_table={"overflowX": "auto"},
+            style_cell={"fontFamily": F.FONT, "fontSize": 12, "textAlign": "left", "padding": "6px 8px",
+                        "whiteSpace": "normal", "height": "auto", "maxWidth": 340, "border": "1px solid #e6e9ed"},
+            style_header={"backgroundColor": "#f3f5f7", "fontWeight": 600, "color": "#1f2933"},
+            style_data_conditional=[{"if": {"row_index": "odd"}, "backgroundColor": "#fafbfc"}])),
+    ])
+
+
+@app.callback(Output("rv-typ", "value"), Output("rv-asp", "value"), Output("rv-rel", "value"),
+              Output("rv-ctry", "value"), Output("rv-years", "value"),
+              Input("rv-clear", "n_clicks"), Input("rv-g-bub", "clickData"), Input("rv-g-heat", "clickData"),
+              State("rv-typ", "value"), State("rv-asp", "value"), prevent_initial_call=True)
+def rv_set(_n, bub, heat, typ, asp):
+    t = ctx.triggered_id
+    if t == "rv-clear":
+        return [], [], [], [], [int(REV["Year"].min()), int(REV["Year"].max())]
+    cd = bub if t == "rv-g-bub" else heat
+    if not cd:
+        return (no_update,) * 5
+    pt = cd["points"][0]
+    if t == "rv-g-bub":
+        ti, ai = int(pt["x"]), int(pt["y"])
+    else:
+        ti = [RV.short(x, 22) for x in REV_TYP].index(pt["x"])
+        ai = [RV.short(x, 40) for x in REV_ASP].index(pt["y"])
+    return [REV_TYP[ti]], [REV_ASP[ai]], no_update, no_update, no_update
+
+
+@app.callback(Output("rv-kpis", "children"), Output("rv-g-typ", "figure"), Output("rv-g-asp", "figure"),
+              Output("rv-g-bub", "figure"), Output("rv-g-heat", "figure"), Output("rv-g-yr", "figure"),
+              Output("rv-g-ctry", "figure"), Output("rv-tbl", "data"),
+              Input("rv-typ", "value"), Input("rv-asp", "value"), Input("rv-rel", "value"), Input("rv-ctry", "value"),
+              Input("rv-years", "value"), Input("rv-mode", "value"))
+def rv_update(typ, asp, rel, ctry, years, mode):
+    d = RV.filt(REV, typ, asp, rel, ctry, years, mode or "any")
+    gaps = sum(1 for t in REV_TYP for a in REV_ASP if len(d[d[t] == 1]) and d[d[t] == 1][a].sum() == 0)
+    kp = [kpi(len(d), f"of {len(REV)} studies selected"),
+          kpi(int((d["Relevance"] == "Highly Relevant").sum()), "highly relevant"),
+          kpi(f"{int(d['Year'].min())}–{int(d['Year'].max())}" if len(d) else "–", "publication years"),
+          kpi(gaps, "typology × aspect gaps (0 studies)")]
+    rows = [{"Year": int(r["Year"]) if pd.notna(r["Year"]) else "", "Title": r["Title"],
+             "Authors": str(r.get("Authors") or "")[:120], "Journal": "" if pd.isna(r.get("Journal")) else r.get("Journal"),
+             "Relevance": r["Relevance"], "typ": "; ".join(r["typologies"]), "asp": "; ".join(r["aspects"]),
+             "ctry": ", ".join(r["countries"]),
+             "doi": f"[{r['DOI']}](https://doi.org/{r['DOI']})" if isinstance(r.get("DOI"), str) else ""}
+            for _, r in d.sort_values("Year", ascending=False).iterrows()]
+    return (kp, RV.fig_typologies(d, REV_TYP), RV.fig_aspects(d, REV_ASP), RV.fig_bubble(d, REV_TYP, REV_ASP),
+            RV.fig_heat(d, REV_TYP, REV_ASP), RV.fig_years(d), RV.fig_countries(d), rows)
 
 if __name__ == "__main__":
     app.run(debug=False, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 8050)))
