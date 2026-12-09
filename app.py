@@ -459,7 +459,8 @@ def tab_content(tab):
 # ----------------------------------------------------------------------------
 # app
 # ----------------------------------------------------------------------------
-app = Dash(__name__, title="SOLUCIR · decentralised water evidence explorer", suppress_callback_exceptions=True,
+import shared as SH  # noqa: E402
+app = Dash(__name__, **SH.dash_kwargs("literature"), title="SOLUCIR · decentralised water evidence explorer", suppress_callback_exceptions=True,
            external_stylesheets=["https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&"
                                  "family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap"])
 server = app.server
@@ -478,6 +479,7 @@ def ai_index():
 AI.register(app, ai_index, "Decentralised water evidence explorer (literature)", "lit")
 
 app.layout = html.Div([
+    SH.nav("literature"),
     dcc.Store(id="filters", data={}),
     dcc.Store(id="ai-store", data=[], storage_type="session"),
     dcc.Store(id="hm-store", data={"r": "families", "c": "application"}),

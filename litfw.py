@@ -10,7 +10,7 @@ LIT_FW = [
      "items": ["Urban wastewater", "Greywater", "Blackwater", "Industrial wastewater", "Rainwater / stormwater"],
      "fields": "Type of water treated (Q.12)"},
     {"key": "fw_1b", "num": "1b", "group": "input", "label": "Input – drinking water sources",
-     "items": ["Groundwater / springs", "Surface water", "Seawater / brackish"],
+     "items": ["Drinking water (household)", "Groundwater / springs", "Surface water", "Seawater / brackish"],
      "fields": "Type of water treated (Q.12)"},
     {"key": "fw_2a", "num": "2a", "group": "treatment", "label": "Water treatments",
      "items": ["Pre-treatment", "Advanced biological / NBS", "Filtration", "Disinfection"],

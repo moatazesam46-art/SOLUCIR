@@ -263,3 +263,34 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--s
 .fw-items .item-count{flex:0 0 auto;margin-left:6px}
 .fw-items .item{padding:6px 34px 6px 8px !important;font-size:12.5px;min-height:34px;flex:1 1 130px;align-items:center;text-align:center}
 .fw-digitems .item{flex:1 1 150px}
+
+/* ---- framework scheme in the app palette (teal input, purple treatment, magenta digital, cyan output) */
+.fw-input{border-color:#13B5A7 !important;background:#effaf9 !important}
+.fw-treatment{border-color:#7A5DC7 !important;background:#f6f3fc !important}
+.fw-output{border-color:#21A0C3 !important;background:#eff8fc !important}
+.fw-digital{border-color:#C651BF !important;background:#fdf5fc !important}
+.fw-head-input,.fw-colhead:first-child{color:#0d8a7f}
+.fw-head-treatment{color:#5b42a8}.fw-head-output{color:#137fa0}
+.fw-dighead{color:#a23c9c !important}
+.item[class*="item-fw_1"]{color:#0d8a7f !important;border-color:#bfe8e3 !important}
+.item[class*="item-fw_1"].active{background:#13B5A7 !important;color:#fff !important;border-color:#13B5A7 !important}
+.item[class*="item-fw_2"]{color:#5b42a8 !important;border-color:#d9d0f1 !important}
+.item[class*="item-fw_2"].active{background:#7A5DC7 !important;color:#fff !important;border-color:#7A5DC7 !important}
+.item.item-fw_3{color:#a23c9c !important;border-color:#efcdec !important}
+.item.item-fw_3.active{background:#C651BF !important;color:#fff !important;border-color:#C651BF !important}
+.item[class*="item-fw_4"]{color:#137fa0 !important;border-color:#c3e5f1 !important}
+.item[class*="item-fw_4"].active{background:#21A0C3 !important;color:#fff !important;border-color:#21A0C3 !important}
+.fw-q{color:#7A5DC7}
+
+/* ---- top navigation between views */
+.topnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 0 12px;border-bottom:1px solid #e6e9ed;margin-bottom:14px}
+.topnav a{text-decoration:none;font-family:var(--sans);font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;color:#52606d;border:1px solid transparent}
+.topnav a:hover{border-color:#d5dbe1;color:#1f2933}
+.nav-home{color:#4479BF !important;margin-right:8px}
+.nav-active{background:#13B5A7;color:#fff !important}
+/* ---- combined view: two counts per item (IPLs | literature) */
+.item-dual{padding-right:8px !important;flex-direction:row !important;justify-content:space-between !important;gap:6px}
+.cnt-pair{display:flex;gap:3px;flex:0 0 auto}
+.cnt-ipl,.cnt-lit{font-family:var(--sans);font-weight:600;font-size:10.5px;border-radius:999px;padding:1px 6px;min-width:20px;text-align:center}
+.cnt-ipl{background:#dff5f2;color:#0d8a7f}.cnt-lit{background:#ece7f8;color:#5b42a8}
+.item.active .cnt-ipl,.item.active .cnt-lit{background:rgba(255,255,255,.3);color:#fff}
