@@ -34,7 +34,7 @@ def lit_scope(scope):
 def fw_filter(d, store):
     for k, vals in (store or {}).items():
         if vals and k in d:
-            d = d[d[k].map(lambda v: bool(set(vals) & set(v)))]
+            d = d.loc[d[k].map(lambda v: bool(set(vals) & set(v))).astype(bool)]
     return d
 
 
@@ -251,7 +251,7 @@ def fig_map(di, dl):
 @app.callback(Output("tab-body", "children"), Input("tabs", "value"))
 def tab_content(tab):
     if tab == "fw":
-        return html.Div([html.Div(id="fw-kpis", className="kpis"),
+        return html.Div([html.Div(id="fw-kpis", className="kpis"), html.Div(id="fw-ipl-list", className="ipl-list"),
                          html.Div([card("Share of IPLs and of literature cases in each item of the framework", graph("g-fw"),
                                         "IPLs coded from the questionnaire answers, literature cases from the database fields "
                                         "(same items). A case or IPL can have several items in each step."),
@@ -265,7 +265,7 @@ def tab_content(tab):
                               "Not affected by the filters."),
                          card("Difference between IPLs and European literature", graph("g-ch-diff", figure=fig_ch_diff()))])
     if tab == "profile":
-        return html.Div([html.Div(id="pr-kpis", className="kpis")] +
+        return html.Div([html.Div(id="pr-kpis", className="kpis"), html.Div(id="pr-ipl-list", className="ipl-list")] +
                         [html.Div([card(lab, graph(f"g-pr-{k}")) for k, lab in list(M.BLOCKS.items())[i:i + 2]],
                                   className="grid2") for i in range(0, len(M.BLOCKS), 2)])
     if tab == "perf":
@@ -291,6 +291,28 @@ def tab_content(tab):
         "themes; shares are calculated over the IPLs / studies that report at least one challenge.\n\n"
         "Items coded from free text (devices, biomass, sludge and solid outputs) are indicative and should be checked "
         "case by case."))
+
+
+def ipl_list(di):
+    """names of the IPLs in the current selection (so a filtered result can be identified)"""
+    if di.empty:
+        return html.Div("No IPL matches the selected items.", className="ipl-list-empty")
+    def nm(r):
+        place = ", ".join(str(x) for x in (r.get("city"), r.get("country")) if pd.notna(x) and str(x) not in ("", "No answer"))
+        return f"{r['ipl']} – {place}" + (f" ({r['partner']})" if pd.notna(r.get("partner")) and str(r.get("partner")) else "")
+    return html.Div([html.B(f"IPLs in the selection ({len(di)}): ")] +
+                    [html.Span(nm(r), className="ipl-chip", title=str(r.get("description") or "")[:400])
+                     for _, r in di.sort_values("num").iterrows()])
+
+
+@app.callback(Output("fw-ipl-list", "children"), Input("filters", "data"))
+def fw_ipl_list(store):
+    return ipl_list(fw_filter(IPLQ, store))
+
+
+@app.callback(Output("pr-ipl-list", "children"), Input("filters", "data"))
+def pr_ipl_list(store):
+    return ipl_list(fw_filter(IPLQ, store))
 
 
 @app.callback(Output("fw-kpis", "children"), Output("g-fw", "figure"), Output("g-fw-diff", "figure"),

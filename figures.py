@@ -701,7 +701,8 @@ def fig_ipl_compare(rows, title_lit="Literature (selection)"):
         return empty("No data")
     cats = [r[0] for r in rows][::-1]
     fig = go.Figure()
-    fig.add_bar(y=cats, x=[r[4] for r in rows][::-1], orientation="h", name=title_lit, marker=dict(color=PURPLE, cornerradius=3),
+    if any(r[6] for r in rows):  # literature bars only when the selection has literature cases
+      fig.add_bar(y=cats, x=[r[4] for r in rows][::-1], orientation="h", name=title_lit, marker=dict(color=PURPLE, cornerradius=3),
                 text=[f"{r[4]:.0f}%" for r in rows][::-1], textposition="outside", cliponaxis=False,
                 textfont=dict(size=10, color=INK2), customdata=[[r[5], r[6]] for r in rows][::-1],
                 hovertemplate="%{y}: <b>%{x:.0f}%</b> (%{customdata[0]} of %{customdata[1]} cases)<extra>Literature</extra>")

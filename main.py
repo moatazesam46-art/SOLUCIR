@@ -9,6 +9,7 @@ import shared as SH
 import app as _lit  # noqa: F401  (registers /literature/)
 import app_solucir as _ipl  # noqa: F401  (registers /ipl/)
 import app_combined as _comb  # noqa: F401  (registers /combined/)
+import feedback as _fb  # noqa: F401  (registers /feedback/)
 
 server = SH.server
 N_IPL, N_STUDIES, N_CASES = len(_ipl.IPL), _lit.DATA["study_id"].nunique(), len(_lit.DATA)
@@ -32,6 +33,8 @@ a.card:hover{box-shadow:0 10px 26px rgba(15,23,42,.10);transform:translateY(-2px
 .card p{color:var(--ink2);line-height:1.5;font-size:14.5px;margin:0 0 16px;flex:1}
 .num{display:flex;gap:18px;margin-bottom:18px}.num b{display:block;font-size:24px;color:var(--c)}.num span{font-size:12px;color:var(--ink2)}
 .go{font-weight:600;color:var(--c)}
+.rate{display:flex;gap:16px;align-items:center;margin-top:22px;background:#fff;border:1px solid #e3e7ec;border-radius:14px;padding:16px 20px;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.45}
+.rate:hover{border-color:#f5b301;box-shadow:0 6px 18px rgba(15,23,42,.08)}.rate b{color:var(--ink)}.rate .st{font-size:28px;color:#f5b301;letter-spacing:2px}
 .foot{margin-top:34px;color:var(--ink2);font-size:13px;line-height:1.5}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
@@ -55,6 +58,8 @@ profile and maturity, performance and a joint map.</p><div class="num"><div><b>{
 </div>
 <p class="foot">Each view has an AI assistant (“Ask the data”) that answers questions from the app data only. You can change view at
 any time from the bar at the top of the page.</p>
+<a class="rate" href="/feedback/"><span class="st">★★★</span><span><b>Rate the application</b><br>Tell us how useful it is and what
+we should improve: three-star rating and open comments.</span></a>
 </div></body></html>"""
 
 

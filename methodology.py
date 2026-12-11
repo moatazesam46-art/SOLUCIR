@@ -89,11 +89,11 @@ BLOCKS = {
 
 def ipl_rows(ipl, d, block):
     """-> list of (category, ipl_pct, ipl_n, ipl_den, lit_pct, lit_n, lit_den)"""
-    if ipl.empty or d.empty:
+    if ipl.empty:
         return []
     has = lambda col, v: d[col].map(lambda x: v in x)
     if block == "water":
-        lit_den = d[~d["source_detail"].map(lambda x: x == ["Not reported"])]
+        lit_den = d.loc[~d["source_detail"].map(lambda x: x == ["Not reported"]).astype(bool)]
         has = lambda col, v: lit_den[col].map(lambda x: v in x)
         pairs = [("Municipal wastewater", "W: Municipal wastewater", has("source_detail", "Municipal wastewater")),
                  ("Greywater", "W: Greywater", has("source_detail", "Greywater")),
@@ -128,7 +128,7 @@ def ipl_rows(ipl, d, block):
             rows.append((lab, n_i / max(len(it), 1) * 100, n_i, len(it), n_l / max(len(base_), 1) * 100, n_l, len(base_)))
         return rows
     elif block == "use":
-        base_ = d[~d["application"].map(lambda x: x == ["Not reported"])]
+        base_ = d.loc[~d["application"].map(lambda x: x == ["Not reported"]).astype(bool)]
         a = base_["application"]
         pairs = [("Urban (incl. toilet flushing)", "U: Toilet flushing", a.map(lambda x: "Urban uses" in x)),
                  ("Irrigation / agriculture", "U: Irrigation / agriculture", a.map(lambda x: "Agricultural uses" in x)),
@@ -145,7 +145,7 @@ def ipl_rows(ipl, d, block):
     rows = []
     for lab, col, mask in pairs:
         n_i, den_i = ish[col]
-        n_l, den_l = int(mask.sum()), len(base_)
+        n_l, den_l = int(mask.astype(bool).sum()), len(base_)
         rows.append((lab, n_i / max(den_i, 1) * 100, n_i, den_i, n_l / max(den_l, 1) * 100, n_l, den_l))
     return rows
 
