@@ -36,4 +36,5 @@ def nav(active):
     return html.Nav([html.A("◂ Choose view", href="/", className="nav-home")] +
                     [html.A(lab, href=url, className="nav-link" + (" nav-active" if v == active else ""))
                      for v, lab, url in VIEWS] +
-                    [html.A("★ Rate the app", href="/feedback/", className="nav-rate")], className="topnav")
+                    [html.A("⬇ Data", href="/data/", className="nav-rate nav-data"),
+                     html.A("★ Rate the app", href="/feedback/", className="nav-rate")], className="topnav")

@@ -320,10 +320,15 @@ def tab_content(tab):
             dcc.Store(id="cen-sel", data=None),
             html.Div([kpi(f"{CENSUS['dec_systems'].sum() / 1e6:.1f} M", "decentralised systems (final census)"),
                       kpi(f"{CENSUS['dec_pe'].sum() / 1e6:.1f} M", "PE served"),
-                      kpi(f"{CENSUS['small_plants'].sum():,.0f}", "small collective plants < 2,000 PE"),
+                      html.Div(id="cen-cap-kpi", style={"display": "contents"}),
                       kpi(f"{CENSUS['ias_systems'].sum() / 1e6:.1f} M", "individual systems (IAS)"),
                       kpi(len(CENSUS), "countries")], className="kpis"),
             card("Official census of decentralised wastewater systems", html.Div([
+                html.Div([html.Label("Plant capacity"),
+                          dcc.RadioItems(id="cen-cap", options=[{"label": " all small plants < 2,000 PE", "value": "lt2000"},
+                                                                {"label": " < 1,000 PE", "value": "lt1000"},
+                                                                {"label": " 1,000–2,000 PE", "value": "1000_2000"}],
+                                         value="lt2000", inline=True, className="chk")], className="local"),
                 html.Div([html.Label("Indicator"),
                           dcc.Dropdown(id="cen-ind", options=[{"label": v[0], "value": k} for k, v in C.INDICATORS.items()],
                                        value="dec_systems", clearable=False, className="dd wide"),
@@ -737,6 +742,18 @@ def census_detail(sel, scope, *a):
              ("Literature studies", fmt(lc.at[sel, "studies"]))]
     return html.Div([html.B(sel), html.Span(f" · data basis: {r['basis']}", className="cen-basis")] +
                     [html.Span([html.Small(k), html.Strong(v)], className="cen-chip") for k, v in items], className="cen-detail-in")
+
+
+CAP = {"lt2000": ("small_plants", "small collective plants < 2,000 PE"),
+       "lt1000": ("plants_lt1000", "small collective plants < 1,000 PE"),
+       "1000_2000": ("plants_1000_2000", "small collective plants 1,000–2,000 PE")}
+
+
+@app.callback(Output("cen-cap-kpi", "children"), Output("cen-ind", "value"), Input("cen-cap", "value"))
+def census_capacity(cap):
+    """capacity filter: KPI + map/ranking switched to the plants of the chosen capacity class"""
+    col, lab = CAP.get(cap or "lt2000", CAP["lt2000"])
+    return kpi(f"{CENSUS[col].sum():,.0f}", lab), col
 
 
 @app.callback(Output("g-cen-map", "figure"), Output("g-cen-rank", "figure"), Input("cen-ind", "value"), Input("cen-log", "value"),

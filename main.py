@@ -10,6 +10,7 @@ import app as _lit  # noqa: F401  (registers /literature/)
 import app_solucir as _ipl  # noqa: F401  (registers /ipl/)
 import app_combined as _comb  # noqa: F401  (registers /combined/)
 import feedback as _fb  # noqa: F401  (registers /feedback/)
+import downloads as _dl  # noqa: F401  (registers /data/)
 
 server = SH.server
 N_IPL, N_STUDIES, N_CASES = len(_ipl.IPL), _lit.DATA["study_id"].nunique(), len(_lit.DATA)
@@ -58,6 +59,8 @@ profile and maturity, performance and a joint map.</p><div class="num"><div><b>{
 </div>
 <p class="foot">Each view has an AI assistant (“Ask the data”) that answers questions from the app data only. You can change view at
 any time from the bar at the top of the page.</p>
+<a class="rate" href="/data/"><span class="st" style="color:#13B5A7">⬇</span><span><b>Download the data</b><br>Merged
+database (IPLs + literature on the same framework), literature database and official census, as Excel files.</span></a>
 <a class="rate" href="/feedback/"><span class="st">★★★</span><span><b>Rate the application</b><br>Tell us how useful it is and what
 we should improve: three-star rating and open comments.</span></a>
 </div></body></html>"""

@@ -28,6 +28,8 @@ INDICATORS = {
     "ias_pe": ("PE served by IAS (Map 2b)", "PE", ",.0f"),
     "small_plants": ("Small collective plants < 2,000 PE (Map 1a)", "plants", ",.0f"),
     "small_capacity": ("Design capacity of small plants < 2,000 PE (Map 1b)", "PE", ",.0f"),
+    "plants_lt1000": ("Small collective plants < 1,000 PE", "plants", ",.0f"),
+    "plants_1000_2000": ("Small collective plants 1,000–2,000 PE", "plants", ",.0f"),
     "pct_ias_load": ("Share of agglomeration load treated by IAS", "%", ".1f"),
     "pct_small_plants": ("Share of UWWTD plants below 2,000 PE", "%", ".1f"),
     "load_untreated": ("Agglomeration load without treatment", "PE", ",.0f"),
@@ -40,6 +42,19 @@ def _table(xl, sheet, header_row):
     df = df[df["ISO"].astype(str).str.fullmatch(r"[A-Z]{2}")]
     df["iso3"] = df["ISO"].map(ISO2_3)
     return df
+
+
+def _destatis_classes(xl):
+    """Germany: public plants < 1,000 PE and 1,000-2,000 PE from the Destatis 2019 table in sheet National_registers"""
+    try:
+        raw = pd.read_excel(xl, sheet_name="National_registers", header=None)
+    except ValueError:
+        return None
+    lab = raw[0].astype(str).str.strip()
+    n = pd.to_numeric(raw[1], errors="coerce")
+    lt = n[lab.isin(["50–99", "100–499", "500–999"])].sum()
+    mid = n[lab == "1,000–2,000"].sum()
+    return (float(lt), float(mid)) if lt or mid else None
 
 
 def load(path=FILE):
@@ -75,6 +90,11 @@ def load(path=FILE):
     wr = pd.DataFrame({"iso3": wr["iso3"], "pct_reuse": pd.to_numeric(wr[wc[2]], errors="coerce") * 100,
                        "sludge_t": pd.to_numeric(wr[wc[3]], errors="coerce")})
     c = c.merge(ias, on="iso3", how="left").merge(sp, on="iso3", how="left").merge(wr, on="iso3", how="left")
+    # plants by capacity class, consistent with Map 1 (UWWTD; Germany from Destatis 2019 size classes, as in small_plants)
+    c["plants_lt1000"], c["plants_1000_2000"] = c["n_lt1000"], c["n_1000_2000"]
+    de = _destatis_classes(xl)
+    if de:
+        c.loc[c["iso3"] == "DEU", ["plants_lt1000", "plants_1000_2000"]] = de
     raw = pd.read_excel(xl, sheet_name="Performance_by_size", header=None)
     first = raw[0].astype(str)
     perf = raw[first.isin(["BOD5", "COD", "Total nitrogen (N)", "Total phosphorus (P)"])].iloc[:, :5].copy()

@@ -300,3 +300,5 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--s
 .ipl-list-empty{margin:4px 0 14px;font-size:13px;color:#52606d}
 .topnav a.nav-rate{margin-left:auto;color:#b7791f;border-color:#f5d48a;background:#fff9e8}
 .topnav a.nav-rate:hover{border-color:#f5b301;color:#8a5a00}
+.topnav a.nav-data{color:#0b6b63;border-color:#9fe0d9;background:#e7f7f5;margin-left:auto}
+.topnav a.nav-data + a.nav-rate{margin-left:6px}
